@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Media Preview</title>
+  <style>
+    /* ── Reset & Base ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f0f2f5;
+      --surface:   #ffffff;
+      --border:    #e5e7eb;
+      --text:      #111827;
+      --muted:     #6b7280;
+      --radius:    14px;
+      --sh-sm:     0 1px 3px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.05);
+      --sh-md:     0 4px 20px rgba(0,0,0,.10);
+      --transition: .15s ease;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--sh-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .app-header h1 { font-size: 1.15rem; font-weight: 700; }
+    .app-header p  { font-size: .72rem; color: var(--muted); }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .app-body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ── Panel base ─────────────────────────────────────── */
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--sh-sm);
+    }
+
+    /* ── Settings panel ─────────────────────────────────── */
+    .settings-panel {
+      position: sticky;
+      top: 80px;
+    }
+    .settings-panel .section-head {
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .6px;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      font-size: .75rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: .4px; margin-bottom: 7px;
+    }
+
+    /* Platform grid */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .plat-btn {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px; padding: 9px 4px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      font-size: .67rem; font-weight: 500;
+      color: var(--muted); line-height: 1.2;
+      transition: border-color var(--transition), transform var(--transition),
+                  box-shadow var(--transition), color var(--transition),
+                  background var(--transition);
+    }
+    .plat-btn svg { width: 22px; height: 22px; }
+    .plat-btn:hover {
+      border-color: #d1d5db;
+      transform: translateY(-2px);
+      box-shadow: 0 3px 8px rgba(0,0,0,.1);
+    }
+    /* active states per platform */
+    .plat-btn.yt.active  { border-color:#FF0000; color:#FF0000; background:#fff5f5; }
+    .plat-btn.ig.active  { border-color:#C13584; color:#C13584; background:#fdf0f7; }
+    .plat-btn.tw.active  { border-color:#000;    color:#000;    background:#f5f5f5; }
+    .plat-btn.fb.active  { border-color:#1877F2; color:#1877F2; background:#f0f6ff; }
+    .plat-btn.tt.active  { border-color:#EE1D52; color:#EE1D52; background:#fff5f7; }
+
+    /* Type toggle */
+    .type-toggle {
+      display: flex;
+      background: #f3f4f6;
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .type-btn {
+      flex: 1; padding: 7px 10px;
+      border: none; background: transparent;
+      border-radius: 8px; font-size: .82rem;
+      font-weight: 500; color: var(--muted);
+      cursor: pointer; transition: all var(--transition);
+    }
+    .type-btn.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,.1);
+    }
+
+    /* URL input */
+    .url-wrap input {
+      width: 100%; padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: .875rem;
+      outline: none; color: var(--text);
+      background: var(--surface);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .url-wrap input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,.12);
+    }
+    .url-wrap input.invalid { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.12); }
+    .url-hint { font-size: .71rem; color: #9ca3af; margin-top: 5px; }
+
+    /* Example link */
+    .example-link {
+      display: inline-block; margin-top: 4px;
+      font-size: .71rem; color: #667eea;
+      cursor: pointer; text-decoration: underline;
+    }
+    .example-link:hover { color: #764ba2; }
+
+    /* Style selector */
+    .style-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+    }
+    .style-btn {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 4px; padding: 9px 6px;
+      border: 2px solid var(--border); border-radius: 10px;
+      background: var(--surface); cursor: pointer;
+      font-size: .68rem; font-weight: 500; color: var(--muted);
+      transition: all var(--transition);
+    }
+    .style-btn .si { font-size: 1.1rem; }
+    .style-btn:hover { border-color: #c7d2fe; color: #667eea; }
+    .style-btn.active { border-color:#667eea; background:#f0f1ff; color:#667eea; }
+
+    /* Divider */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+    /* Generate button */
+    .btn-gen {
+      width: 100%; padding: 11px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff; border: none; border-radius: 10px;
+      font-size: .9rem; font-weight: 600;
+      cursor: pointer; letter-spacing: .3px;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+    .btn-gen:hover  { opacity: .9; transform: translateY(-1px); }
+    .btn-gen:active { opacity: .85; transform: none; }
+
+    /* ── Preview panel ───────────────────────────────────── */
+    .preview-panel { min-height: 500px; }
+    .preview-panel-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-panel-title {
+      font-size: .9rem; font-weight: 600;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .platform-badge {
+      padding: 3px 10px; border-radius: 20px;
+      font-size: .72rem; font-weight: 600; color: #fff;
+    }
+
+    /* States */
+    .placeholder {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 360px; gap: 10px;
+      color: var(--muted); text-align: center;
+    }
+    .placeholder-icon { font-size: 2.8rem; opacity: .35; }
+    .placeholder h3 { font-size: .95rem; font-weight: 600; color: #4b5563; }
+    .placeholder p  { font-size: .82rem; max-width: 240px; }
+
+    .loading-state {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; padding: 80px 20px;
+      color: var(--muted); font-size: .875rem;
+    }
+    .spin {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border); border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-state {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 10px; padding: 14px 16px;
+      color: #dc2626; font-size: .83rem;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+
+    /* ── Preview wrapper styles ──────────────────────────── */
+
+    /* Card */
+    .wrap-card {
+      max-width: 540px; margin: 0 auto;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: var(--sh-md);
+    }
+    .pw-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; font-size: .82rem;
+      font-weight: 600; color: #fff;
+    }
+    .pw-dots { display: flex; gap: 5px; margin-left: auto; }
+    .pw-dot  { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.45); }
+
+    /* Minimal */
+    .wrap-minimal { max-width: 540px; margin: 0 auto; }
+
+    /* Dark */
+    .wrap-dark {
+      background: #0f172a; border-radius: 14px;
+      padding: 18px; max-width: 560px; margin: 0 auto;
+    }
+    .wrap-dark .pw-bar { margin-bottom: 12px; border-radius: 8px 8px 0 0; }
+
+    /* Phone */
+    .wrap-phone { display: flex; justify-content: center; padding: 4px 0; }
+    .phone-frame {
+      width: 300px;
+      background: #18181b;
+      border-radius: 46px; padding: 10px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.45),
+                  inset 0 0 0 1.5px rgba(255,255,255,.07),
+                  0 0 0 1.5px #333;
+    }
+    .phone-camera {
+      width: 11px; height: 11px;
+      background: #27272a; border-radius: 50%;
+      margin: 6px auto 8px;
+      box-shadow: inset 0 0 0 2px #3f3f46;
+    }
+    .phone-screen {
+      background: #fff; border-radius: 38px; overflow: hidden;
+      min-height: 468px;
+    }
+    .phone-screen .pw-bar { border-radius: 0; }
+
+    /* ── Embed helpers ───────────────────────────────────── */
+    .ratio-16-9 {
+      position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+    }
+    .ratio-16-9 iframe {
+      position: absolute; top:0; left:0; width:100%; height:100%;
+      border: none;
+    }
+    .embed-tall iframe { width:100%; border:none; display:block; }
+
+    /* Twitter / TikTok centre wrappers */
+    .embed-center {
+      display: flex; justify-content: center;
+      padding: 8px 0; overflow: hidden;
+    }
+
+    /* ── Profile Dashboard ───────────────────────────────── */
+    .profile-dashboard { border-radius: 14px; overflow: hidden; background: var(--surface); }
+
+    /* Cover / banner area */
+    .pd-cover {
+      height: 90px; position: relative;
+    }
+    .pd-demo-badge {
+      position: absolute; top: 8px; right: 10px;
+      background: rgba(0,0,0,.45); color: #fff;
+      font-size: .6rem; font-weight: 700;
+      letter-spacing: .4px; padding: 2px 7px;
+      border-radius: 10px; text-transform: uppercase;
+    }
+
+    /* Header row: avatar + info */
+    .pd-header {
+      display: flex; align-items: flex-end; gap: 16px;
+      padding: 0 20px 16px; margin-top: -36px;
+    }
+    .pd-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; border: 3px solid var(--surface);
+      box-shadow: var(--sh-sm);
+    }
+    .pd-info { flex: 1; min-width: 0; }
+    .pd-name {
+      font-size: 1.08rem; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pd-platform { font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+    .pd-bio {
+      font-size: .78rem; color: #4b5563; line-height: 1.45;
+    }
+    .pd-link {
+      color: #667eea; text-decoration: none; font-weight: 600;
+      white-space: nowrap;
+    }
+    .pd-link:hover { text-decoration: underline; }
+
+    /* Stats row */
+    .pd-stats {
+      display: flex; gap: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .pd-stat {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; padding: 12px 6px;
+      border-right: 1px solid var(--border);
+    }
+    .pd-stat:last-child { border-right: none; }
+    .pd-stat-val { font-size: .95rem; font-weight: 700; color: var(--text); }
+    .pd-stat-lbl { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; margin-top: 2px; }
+
+    /* Visit button (for platforms without embeds) */
+    .pd-visit-btn {
+      display: inline-block; margin: 18px auto;
+      padding: 11px 28px; border-radius: 24px;
+      font-size: .84rem; font-weight: 600;
+      text-decoration: none; color: #fff;
+      transition: opacity var(--transition), transform var(--transition);
+      box-shadow: var(--sh-sm);
+    }
+    .pd-visit-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+    /* Feed section */
+    .pd-feed { padding: 0; }
+    .pd-feed-title {
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      color: var(--muted); padding: 12px 20px 10px;
+      border-top: 1px solid var(--border);
+    }
+    .pd-feed-body { padding: 0 0 4px; }
+    .pd-feed-note {
+      font-size: .73rem; color: var(--muted); margin-top: 6px;
+    }
+    .pd-feed-placeholder {
+      display: flex; flex-direction: column;
+      align-items: center; padding: 10px 20px 22px;
+      text-align: center;
+    }
+
+    /* ── Embed code ──────────────────────────────────────── */
+    .embed-code-panel {
+      margin-top: 20px; padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .embed-code-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 8px;
+    }
+    .embed-code-header span {
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px; color: var(--muted);
+    }
+    .copy-btn {
+      padding: 4px 10px;
+      background: #f3f4f6; border: 1px solid var(--border);
+      border-radius: 6px; font-size: .72rem;
+      font-weight: 500; cursor: pointer; color: var(--text);
+      transition: all var(--transition);
+    }
+    .copy-btn:hover { background:#667eea; color:#fff; border-color:#667eea; }
+    .copy-btn.copied { background:#10b981; color:#fff; border-color:#10b981; }
+    .code-block {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px;
+      font-size: .73rem;
+      font-family: 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+      white-space: pre-wrap; word-break: break-all;
+      color: #374151; max-height: 110px; overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .app-body {
+        grid-template-columns: 1fr; padding: 14px;
+      }
+      .settings-panel { position: static; }
+    }
+    @media (max-width: 480px) {
+      .app-header { padding: 10px 14px; }
+      .plat-btn { padding: 7px 2px; font-size: .62rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────── -->
+<header class="app-header">
+  <div class="app-logo">🌐</div>
+  <div>
+    <h1>Social Media Preview</h1>
+    <p>Preview &amp; embed konten dari 5 platform populer</p>
+  </div>
+</header>
+
+<div class="app-body">
+
+  <!-- ── Settings ──────────────────────────────────────── -->
+  <aside class="panel settings-panel">
+    <div class="section-head">⚙ Pengaturan</div>
+
+    <!-- Platform -->
+    <div class="form-group">
+      <div class="form-label">Platform</div>
+      <div class="platform-grid" id="platformGrid">
+
+        <button class="plat-btn yt active" data-platform="youtube" title="YouTube">
+          <!-- YouTube icon -->
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.55 3.5 12 3.5 12 3.5s-7.55 0-9.38.55A3.02 3.02 0 0 0 .5 6.19C0 8.03 0 12 0 12s0 3.97.5 5.81a3.02 3.02 0 0 0 2.12 2.14C4.45 20.5 12 20.5 12 20.5s7.55 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14C24 15.97 24 12 24 12s0-3.97-.5-5.81zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/>
+          </svg>
+          YouTube
+        </button>
+
+        <button class="plat-btn ig" data-platform="instagram" title="Instagram">
+          <!-- Instagram icon -->
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+          Instagram
+        </button>
+
+        <button class="plat-btn tw" data-platform="twitter" title="X (Twitter)">
+          <!-- X / Twitter icon -->
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          X (Twitter)
+        </button>
+
+        <button class="plat-btn fb" data-platform="facebook" title="Facebook">
+          <!-- Facebook icon -->
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+          Facebook
+        </button>
+
+        <button class="plat-btn tt" data-platform="tiktok" title="TikTok">
+          <!-- TikTok icon -->
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34l-.03-9.13a8.24 8.24 0 0 0 4.82 1.55V4.27a4.85 4.85 0 0 1-1.02-.15z"/>
+          </svg>
+          TikTok
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Content Type -->
+    <div class="form-group">
+      <div class="form-label">Tipe Konten</div>
+      <div class="type-toggle" id="typeToggle">
+        <button class="type-btn active" data-type="video">📹 Video / Post</button>
+        <button class="type-btn"        data-type="profile">👤 Profil</button>
+      </div>
+    </div>
+
+    <!-- URL Input -->
+    <div class="form-group">
+      <div class="form-label" id="urlLabel">URL Video / Post</div>
+      <div class="url-wrap">
+        <input type="url" id="urlInput"
+               placeholder="https://..."
+               autocomplete="off" spellcheck="false">
+      </div>
+      <div class="url-hint" id="urlHint"></div>
+      <span class="example-link" id="exampleLink">↳ Coba contoh URL</span>
+    </div>
+
+    <!-- Preview Style -->
+    <div class="form-group">
+      <div class="form-label">Gaya Tampilan</div>
+      <div class="style-grid" id="styleGrid">
+        <button class="style-btn active" data-style="card">
+          <span class="si">🃏</span> Kartu
+        </button>
+        <button class="style-btn" data-style="minimal">
+          <span class="si">⬜</span> Minimal
+        </button>
+        <button class="style-btn" data-style="dark">
+          <span class="si">🌙</span> Gelap
+        </button>
+        <button class="style-btn" data-style="phone">
+          <span class="si">📱</span> Ponsel
+        </button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <button class="btn-gen" id="btnGen">🔍 Tampilkan Preview</button>
+  </aside>
+
+  <!-- ── Preview Panel ───────────────────────────────────── -->
+  <section class="panel preview-panel">
+    <div class="preview-panel-header">
+      <div class="preview-panel-title">
+        <span id="ppIcon">👁</span>
+        <span id="ppTitle">Preview</span>
+      </div>
+      <span class="platform-badge" id="ppBadge" style="display:none"></span>
+    </div>
+
+    <div id="previewArea">
+      <div class="placeholder">
+        <div class="placeholder-icon">🌐</div>
+        <h3>Siap Menampilkan Preview</h3>
+        <p>Pilih platform, masukkan link, lalu klik <strong>Tampilkan Preview</strong></p>
+      </div>
+    </div>
+
+    <div id="embedCodePanel" style="display:none" class="embed-code-panel">
+      <div class="embed-code-header">
+        <span>Embed Code</span>
+        <button class="copy-btn" id="copyBtn">📋 Salin Kode</button>
+      </div>
+      <pre class="code-block" id="codeBlock"></pre>
+    </div>
+  </section>
+
+</div><!-- .app-body -->
+
+<!-- ── Script ──────────────────────────────────────────── -->
+<script>
+'use strict';
+
+/* ── State ────────────────────────────────────────────── */
+var S = { platform:'youtube', type:'video', style:'card', code:'' };
+
+/* ── Platform config ──────────────────────────────────── */
+var P = {
+  youtube: {
+    name:'YouTube', icon:'▶',
+    color:'#FF0000',
+    bg:'linear-gradient(135deg,#FF0000,#cc0000)',
+    labelV:'URL Video YouTube', labelP:'URL Channel YouTube',
+    hintV:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    hintP:'https://www.youtube.com/@ChannelName',
+    exV:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    exP:'https://www.youtube.com/@youtube',
+    parseV: function(u){
+      var r=[/[?&]v=([a-zA-Z0-9_-]{11})/,/youtu\.be\/([a-zA-Z0-9_-]{11})/,
+             /\/shorts\/([a-zA-Z0-9_-]{11})/,/\/embed\/([a-zA-Z0-9_-]{11})/,
+             /\/live\/([a-zA-Z0-9_-]{11})/],m;
+      for(var i=0;i<r.length;i++){m=u.match(r[i]);if(m)return m[1];}
+      return null;
+    },
+    parseP: function(u){
+      var r=[/youtube\.com\/@([^/?&#\s]+)/,/youtube\.com\/c\/([^/?&#\s]+)/,
+             /youtube\.com\/user\/([^/?&#\s]+)/,/youtube\.com\/channel\/([^/?&#\s]+)/],m;
+      for(var i=0;i<r.length;i++){m=u.match(r[i]);if(m)return m[1];}
+      return null;
+    }
+  },
+  instagram: {
+    name:'Instagram', icon:'◉',
+    color:'#C13584',
+    bg:'linear-gradient(135deg,#405DE6,#833AB4,#C13584,#E1306C,#FD1D1D)',
+    labelV:'URL Post / Reel / TV', labelP:'URL Profil Instagram',
+    hintV:'https://www.instagram.com/p/PostCode/',
+    hintP:'https://www.instagram.com/username/',
+    exV:'https://www.instagram.com/p/C0xW6sHoXxJ/',
+    exP:'https://www.instagram.com/instagram/',
+    parseV: function(u){
+      var m=u.match(/instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/);
+      return m?{kind:m[1],code:m[2]}:null;
+    },
+    parseP: function(u){
+      var m=u.match(/instagram\.com\/([A-Za-z0-9_.]+)\/?(?:[?#].*)?$/);
+      var skip=['p','reel','tv','explore','accounts','stories','reels','direct'];
+      return (m&&skip.indexOf(m[1])===-1)?m[1]:null;
+    }
+  },
+  twitter: {
+    name:'X (Twitter)', icon:'✕',
+    color:'#000000',
+    bg:'linear-gradient(135deg,#1a1a1a,#444)',
+    labelV:'URL Tweet / Post', labelP:'URL Profil X / Twitter',
+    hintV:'https://x.com/user/status/1234567890',
+    hintP:'https://x.com/username',
+    exV:'https://x.com/elonmusk/status/1875865145607532636',
+    exP:'https://x.com/X',
+    parseV: function(u){
+      var m=u.match(/(?:twitter|x)\.com\/[^/]+\/status\/(\d+)/);
+      return m?m[1]:null;
+    },
+    parseP: function(u){
+      var m=u.match(/(?:twitter|x)\.com\/@?([A-Za-z0-9_]{1,15})(?:\/|$|\?|#)/);
+      var skip=['search','home','explore','notifications','messages','i','intent','share','login','signup'];
+      return (m&&skip.indexOf(m[1].toLowerCase())===-1)?m[1]:null;
+    }
+  },
+  facebook: {
+    name:'Facebook', icon:'f',
+    color:'#1877F2',
+    bg:'linear-gradient(135deg,#1877F2,#0b5fcc)',
+    labelV:'URL Post / Video Facebook', labelP:'URL Halaman / Profil Facebook',
+    hintV:'https://www.facebook.com/video/1234567890',
+    hintP:'https://www.facebook.com/pagename',
+    exV:'https://www.facebook.com/Meta',
+    exP:'https://www.facebook.com/Meta',
+    parseV: function(u){ return u.includes('facebook.com')?u:null; },
+    parseP: function(u){
+      var m=u.match(/facebook\.com\/([A-Za-z0-9_.]+)\/?(?:[?#].*)?$/);
+      var skip=['watch','video','photo','photos','groups','events','marketplace','gaming','pg','pages'];
+      return (m&&skip.indexOf(m[1])===-1)?m[1]:null;
+    }
+  },
+  tiktok: {
+    name:'TikTok', icon:'♪',
+    color:'#EE1D52',
+    bg:'linear-gradient(135deg,#010101,#EE1D52)',
+    labelV:'URL Video TikTok', labelP:'URL Profil TikTok',
+    hintV:'https://www.tiktok.com/@username/video/1234567890',
+    hintP:'https://www.tiktok.com/@username',
+    exV:'https://www.tiktok.com/@khaby.lame/video/7021740571848972545',
+    exP:'https://www.tiktok.com/@tiktok',
+    parseV: function(u){
+      var m=u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/);
+      return m?m[1]:null;
+    },
+    parseP: function(u){
+      var m=u.match(/tiktok\.com\/@([A-Za-z0-9_.]+)/);
+      return m?m[1]:null;
+    }
+  }
+};
+
+/* ── Helpers ──────────────────────────────────────────── */
+function _(id){ return document.getElementById(id); }
+
+function updateHints(){
+  var p=P[S.platform], v=S.type==='video';
+  _('urlLabel').textContent = v ? p.labelV : p.labelP;
+  _('urlHint').textContent  = 'Contoh: '+(v ? p.hintV : p.hintP);
+  _('urlInput').placeholder = v ? p.hintV : p.hintP;
+}
+
+function showLoading(){
+  _('previewArea').innerHTML='<div class="loading-state"><div class="spin"></div> Memuat preview…</div>';
+  _('embedCodePanel').style.display='none';
+}
+
+function showError(msg){
+  _('previewArea').innerHTML='<div class="error-state"><span>⚠️</span><span>'+msg+'</span></div>';
+}
+
+function setPPTitle(icon, text, color){
+  _('ppIcon').textContent=icon;
+  _('ppTitle').textContent='Preview '+text;
+  var b=_('ppBadge');
+  b.textContent=text; b.style.background=color; b.style.display='inline';
+}
+
+/* ── Platform icons (white fill) ──────────────────────── */
+var ICONS = {
+  youtube:'<svg viewBox="0 0 24 24" fill="white" width="30" height="30"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.55 3.5 12 3.5 12 3.5s-7.55 0-9.38.55A3.02 3.02 0 0 0 .5 6.19C0 8.03 0 12 0 12s0 3.97.5 5.81a3.02 3.02 0 0 0 2.12 2.14C4.45 20.5 12 20.5 12 20.5s7.55 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14C24 15.97 24 12 24 12s0-3.97-.5-5.81zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>',
+  instagram:'<svg viewBox="0 0 24 24" fill="white" width="28" height="28"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>',
+  twitter:'<svg viewBox="0 0 24 24" fill="white" width="26" height="26"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  facebook:'<svg viewBox="0 0 24 24" fill="white" width="28" height="28"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24" fill="white" width="28" height="28"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34l-.03-9.13a8.24 8.24 0 0 0 4.82 1.55V4.27a4.85 4.85 0 0 1-1.02-.15z"/></svg>'
+};
+
+/* ── Profile stat configs per platform ────────────────── */
+var PROFILE_STATS = {
+  youtube:   [{lbl:'Subscriber'},{lbl:'Video'},{lbl:'Tayangan'}],
+  instagram: [{lbl:'Postingan'},{lbl:'Pengikut'},{lbl:'Diikuti'}],
+  twitter:   [{lbl:'Tweet'},{lbl:'Pengikut'},{lbl:'Diikuti'}],
+  facebook:  [{lbl:'Pengikut'},{lbl:'Suka'},{lbl:'Check-in'}],
+  tiktok:    [{lbl:'Pengikut'},{lbl:'Diikuti'},{lbl:'Suka'}]
+};
+
+/* ── Profile dashboard builder ────────────────────────── */
+function profileDashboard(platform, username, url, feedHtml, feedTitle){
+  var p = P[platform];
+
+  /* Stats row */
+  var statsHtml = PROFILE_STATS[platform].map(function(s){
+    return '<div class="pd-stat">'
+      +'<span class="pd-stat-val">—</span>'
+      +'<span class="pd-stat-lbl">'+escHtml(s.lbl)+'</span>'
+      +'</div>';
+  }).join('');
+
+  /* Feed section */
+  var feedSection = '';
+  if(feedHtml){
+    feedSection = '<div class="pd-feed">'
+      +'<div class="pd-feed-title">'+escHtml(feedTitle||'Postingan Terbaru')+'</div>'
+      +'<div class="pd-feed-body">'+feedHtml+'</div>'
+      +'</div>';
+  } else {
+    feedSection = '<div class="pd-feed">'
+      +'<div class="pd-feed-title">Postingan Terbaru</div>'
+      +'<div class="pd-feed-placeholder">'
+      +'<a class="pd-visit-btn" href="'+escAttr(url)+'" target="_blank" rel="noopener noreferrer" style="background:'+p.bg+'">Kunjungi '+escHtml(p.name)+' →</a>'
+      +'<div class="pd-feed-note">Buka platform untuk melihat postingan</div>'
+      +'</div></div>';
+  }
+
+  return '<div class="profile-dashboard">'
+    +'<div class="pd-cover" style="background:'+p.bg+'">'
+    +'<span class="pd-demo-badge">Preview</span>'
+    +'</div>'
+    +'<div class="pd-header">'
+    +'<div class="pd-avatar" style="background:'+p.bg+'">'+ICONS[platform]+'</div>'
+    +'<div class="pd-info">'
+    +'<div class="pd-name">@'+escHtml(username)+'</div>'
+    +'<div class="pd-platform">'+escHtml(p.name)+'</div>'
+    +'<div class="pd-bio"><a class="pd-link" href="'+escAttr(url)+'" target="_blank" rel="noopener noreferrer">Kunjungi Profil →</a></div>'
+    +'</div>'
+    +'</div>'
+    +'<div class="pd-stats">'+statsHtml+'</div>'
+    +feedSection
+    +'</div>';
+}
+
+/* ── Escape helpers ───────────────────────────────────── */
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                  .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s){
+  // Only allow http/https URLs; block javascript:, data:, vbscript: and other dangerous schemes
+  var t=String(s).trim();
+  if(!/^https?:\/\//i.test(t)) return '#';
+  if(/^(javascript|data|vbscript):/i.test(t)) return '#';
+  return t.replace(/"/g,'%22').replace(/'/g,'%27');
+}
+
+/* ── Wrap in style ────────────────────────────────────── */
+function wrap(inner, style, p){
+  var bar='<div class="pw-bar" style="background:'+p.bg+'"><span>'+p.icon+'</span><span>'+p.name+'</span>'
+          +'<div class="pw-dots"><div class="pw-dot"></div><div class="pw-dot"></div><div class="pw-dot"></div></div></div>';
+  switch(style){
+    case 'card':
+      return '<div class="wrap-card">'+bar+'<div>'+inner+'</div></div>';
+    case 'minimal':
+      return '<div class="wrap-minimal">'+inner+'</div>';
+    case 'dark':
+      return '<div class="wrap-dark">'+bar+inner+'</div>';
+    case 'phone':
+      return '<div class="wrap-phone"><div class="phone-frame"><div class="phone-camera"></div>'
+            +'<div class="phone-screen">'+bar+'<div style="overflow:hidden">'+inner+'</div></div></div></div>';
+    default: return inner;
+  }
+}
+
+/* ── Embed builders ───────────────────────────────────── */
+function buildYT(url, type, style){
+  if(type==='video'){
+    var id=P.youtube.parseV(url);
+    if(!id) return null;
+    var src='https://www.youtube.com/embed/'+id+'?rel=0';
+    var html='<div class="ratio-16-9"><iframe src="'+src+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen frameborder="0"></iframe></div>';
+    var code='<iframe width="560" height="315"\n  src="https://www.youtube.com/embed/'+id+'"\n  frameborder="0"\n  allow="accelerometer; autoplay; clipboard-write; encrypted-media;\n         gyroscope; picture-in-picture"\n  allowfullscreen>\n</iframe>';
+    return {html:html, code:code};
+  } else {
+    var h=P.youtube.parseP(url);
+    if(!h) return null;
+    var dash=profileDashboard('youtube',h,url,null,null);
+    return {html:dash, code:'<!-- YouTube Channel: @'+h+' -->\n<a href="'+url+'" target="_blank" rel="noopener">@'+h+' – YouTube</a>'};
+  }
+}
+
+function buildIG(url, type, style){
+  if(type==='video'){
+    var post=P.instagram.parseV(url);
+    if(!post) return null;
+    var embedUrl='https://www.instagram.com/'+post.kind+'/'+post.code+'/embed/captioned/';
+    var html='<div class="embed-tall"><iframe src="'+embedUrl+'" scrolling="no" allowtransparency="true" frameborder="0" style="width:100%;min-height:480px;max-height:640px;border:none;overflow:hidden;background:#fff"></iframe></div>';
+    var code='<blockquote class="instagram-media"\n  data-instgrm-permalink="https://www.instagram.com/'+post.kind+'/'+post.code+'/"\n  data-instgrm-version="14">\n</blockquote>\n<script async src="https://www.instagram.com/embed.js"><\/script>';
+    return {html:html, code:code};
+  } else {
+    var u=P.instagram.parseP(url);
+    if(!u) return null;
+    var dash=profileDashboard('instagram',u,url,null,null);
+    return {html:dash, code:'<!-- Instagram Profile: @'+u+' -->\n<a href="https://instagram.com/'+u+'" target="_blank" rel="noopener">@'+u+' on Instagram</a>'};
+  }
+}
+
+function buildTW(url, type, style){
+  var dark=style==='dark';
+  if(type==='video'){
+    var id=P.twitter.parseV(url);
+    if(!id) return null;
+    var themeAttr=dark?' data-theme="dark"':'';
+    var html='<div class="embed-center"><blockquote class="twitter-tweet"'+themeAttr+'><a href="'+escAttr(url)+'"></a></blockquote></div>';
+    var code='<blockquote class="twitter-tweet">\n  <a href="'+url+'"></a>\n</blockquote>\n<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"><\/script>';
+    return {html:html, code:code, tw:true};
+  } else {
+    var user=P.twitter.parseP(url);
+    if(!user) return null;
+    var themeAttr2=dark?' data-theme="dark"':'';
+    var twFeed='<div class="embed-center"><a class="twitter-timeline"'+themeAttr2+' data-height="400" href="'+escAttr('https://twitter.com/'+user)+'">Tweets by @'+escHtml(user)+'</a></div>';
+    var dash=profileDashboard('twitter',user,url,twFeed,'Timeline Terbaru');
+    var code2='<a class="twitter-timeline"\n  href="https://twitter.com/'+user+'">\n  Tweets by @'+user+'\n</a>\n<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"><\/script>';
+    return {html:dash, code:code2, tw:true};
+  }
+}
+
+function buildFB(url, type){
+  if(type==='video'){
+    if(!url.includes('facebook.com')) return null;
+    var plug='https://www.facebook.com/plugins/post.php?href='+encodeURIComponent(url)+'&width=500&show_text=true';
+    var html='<div class="embed-tall"><iframe src="'+plug+'" style="border:none;overflow:hidden;width:100%;min-height:200px" scrolling="no" frameborder="0" allowfullscreen allow="autoplay;clipboard-write;encrypted-media;picture-in-picture;web-share"></iframe></div>';
+    var code='<iframe\n  src="https://www.facebook.com/plugins/post.php?href='+encodeURIComponent(url)+'&width=500&show_text=true"\n  width="500" height="350"\n  style="border:none;overflow:hidden"\n  scrolling="no" frameborder="0"\n  allowfullscreen>\n</iframe>';
+    return {html:html, code:code};
+  } else {
+    /* parseP only matches facebook.com URLs, so fbUser is null for non-Facebook URLs */
+    var fbUser=P.facebook.parseP(url);
+    if(!fbUser) return null;
+    var pageUrl='https://www.facebook.com/'+fbUser;
+    var plug2='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(pageUrl)+'&tabs=timeline&width=500&height=400&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false';
+    var fbFeed='<div class="embed-tall"><iframe src="'+plug2+'" style="border:none;overflow:hidden;width:100%;height:400px" scrolling="no" frameborder="0" allowfullscreen allow="autoplay;clipboard-write;encrypted-media;picture-in-picture;web-share"></iframe></div>';
+    var dash=profileDashboard('facebook',fbUser,url,fbFeed,'Postingan Terbaru');
+    var code2='<iframe\n  src="'+plug2+'"\n  width="500" height="400"\n  style="border:none;overflow:hidden"\n  scrolling="no" frameborder="0"\n  allowfullscreen>\n</iframe>';
+    return {html:dash, code:code2};
+  }
+}
+
+function buildTT(url, type){
+  if(type==='video'){
+    var id=P.tiktok.parseV(url);
+    if(!id) return null;
+    var html='<div class="embed-center"><iframe src="https://www.tiktok.com/embed/v2/'+id+'" style="width:325px;height:740px;border:none;max-width:100%" scrolling="no" allow="encrypted-media" frameborder="0"></iframe></div>';
+    var code='<blockquote class="tiktok-embed"\n  cite="'+url+'"\n  data-video-id="'+id+'">\n  <section></section>\n</blockquote>\n<script async src="https://www.tiktok.com/embed.js"><\/script>';
+    return {html:html, code:code};
+  } else {
+    var u=P.tiktok.parseP(url);
+    if(!u) return null;
+    var dash=profileDashboard('tiktok',u,url,null,null);
+    return {html:dash, code:'<!-- TikTok Profile: @'+u+' -->\n<a href="https://tiktok.com/@'+u+'" target="_blank" rel="noopener">@'+u+' on TikTok</a>'};
+  }
+}
+
+/* ── Twitter script loader ────────────────────────────── */
+function loadTW(){
+  if(window.twttr && window.twttr.widgets){
+    window.twttr.widgets.load();
+    return;
+  }
+  var el=document.getElementById('tw-wjs');
+  if(el) el.remove();
+  var s=document.createElement('script');
+  s.id='tw-wjs';
+  s.src='https://platform.twitter.com/widgets.js';
+  s.charset='utf-8'; s.async=true;
+  document.body.appendChild(s);
+}
+
+/* ── Main generate ────────────────────────────────────── */
+function generatePreview(){
+  var url=_('urlInput').value.trim();
+  if(!url){
+    _('urlInput').classList.add('invalid');
+    _('urlInput').focus();
+    setTimeout(function(){ _('urlInput').classList.remove('invalid'); }, 1600);
+    return;
+  }
+  // Basic URL validation
+  if(!/^https?:\/\//i.test(url)){
+    showError('URL harus diawali dengan https:// atau http://');
+    return;
+  }
+  showLoading();
+  var p=P[S.platform];
+  setTimeout(function(){
+    var result=null;
+    try{
+      if(S.platform==='youtube')   result=buildYT(url, S.type, S.style);
+      if(S.platform==='instagram') result=buildIG(url, S.type, S.style);
+      if(S.platform==='twitter')   result=buildTW(url, S.type, S.style);
+      if(S.platform==='facebook')  result=buildFB(url, S.type);
+      if(S.platform==='tiktok')    result=buildTT(url, S.type);
+    }catch(e){
+      showError('Terjadi kesalahan: '+e.message);
+      return;
+    }
+    if(!result){
+      var lbl=S.type==='video'?p.labelV:p.labelP;
+      var hint=S.type==='video'?p.hintV:p.hintP;
+      showError('URL tidak valid untuk <strong>'+escHtml(lbl)+'</strong>.<br><small style="opacity:.85">Format yang benar: '+escHtml(hint)+'</small>');
+      return;
+    }
+    // Render
+    _('previewArea').innerHTML = wrap(result.html, S.style, p);
+    // Load Twitter widget if needed
+    if(result.tw) loadTW();
+    // Show embed code
+    S.code=result.code;
+    _('codeBlock').textContent=result.code;
+    _('embedCodePanel').style.display='block';
+    // Update header
+    setPPTitle(p.icon, p.name, p.color);
+  }, 280);
+}
+
+/* ── Copy embed code ──────────────────────────────────── */
+function copyCode(){
+  if(!S.code) return;
+  var btn=_('copyBtn');
+  var ok=function(){
+    btn.textContent='✅ Tersalin!'; btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent='📋 Salin Kode'; btn.classList.remove('copied'); }, 2000);
+  };
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(S.code).then(ok).catch(function(){ fallbackCopy(ok); });
+  } else { fallbackCopy(ok); }
+}
+function fallbackCopy(cb){
+  var ta=document.createElement('textarea');
+  ta.value=S.code; ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(_){}
+  document.body.removeChild(ta); if(cb) cb();
+}
+
+/* ── Event listeners ──────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', function(){
+  // Platform tabs
+  _('platformGrid').addEventListener('click', function(e){
+    var btn=e.target.closest('[data-platform]');
+    if(!btn) return;
+    _('platformGrid').querySelectorAll('.plat-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    S.platform=btn.dataset.platform;
+    updateHints();
+    _('urlInput').value='';
+  });
+
+  // Type toggle
+  _('typeToggle').addEventListener('click', function(e){
+    var btn=e.target.closest('[data-type]');
+    if(!btn) return;
+    _('typeToggle').querySelectorAll('.type-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    S.type=btn.dataset.type;
+    updateHints();
+    _('urlInput').value='';
+  });
+
+  // Style grid
+  _('styleGrid').addEventListener('click', function(e){
+    var btn=e.target.closest('[data-style]');
+    if(!btn) return;
+    _('styleGrid').querySelectorAll('.style-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    S.style=btn.dataset.style;
+  });
+
+  // Enter key in URL input
+  _('urlInput').addEventListener('keydown', function(e){
+    if(e.key==='Enter') generatePreview();
+  });
+
+  // Example link
+  _('exampleLink').addEventListener('click', function(){
+    var p=P[S.platform];
+    _('urlInput').value = S.type==='video' ? p.exV : p.exP;
+    _('urlInput').focus();
+  });
+
+  // Generate button
+  _('btnGen').addEventListener('click', generatePreview);
+
+  // Copy button
+  _('copyBtn').addEventListener('click', copyCode);
+
+  // Init hints
+  updateHints();
+});
+</script>
+
+</body>
+</html>
